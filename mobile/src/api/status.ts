@@ -1,0 +1,1 @@
+export async function getStatus(){const base=process.env.EXPO_PUBLIC_API_URL;if(!base)throw new Error('Set EXPO_PUBLIC_API_URL in mobile/.env');const response=await fetch(`${base}/api/v1/status`);if(!response.ok)throw new Error('Backend unavailable');return await response.json() as {status:string;database:string};}
