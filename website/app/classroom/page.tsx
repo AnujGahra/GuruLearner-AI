@@ -1,0 +1,4 @@
+"use client";
+import {useState} from 'react';
+import Link from 'next/link';
+export default function Classroom(){const [status,setStatus]=useState('Not checked'); const [busy,setBusy]=useState(false); async function check(){setBusy(true);try{const res=await fetch('/api/status',{cache:'no-store'});const data=await res.json();setStatus(res.ok?`Backend: ${data.status} · Database: ${data.database}`:'Backend unavailable');}catch{setStatus('Connection failed');}finally{setBusy(false);}}return <main><nav><Link href="/">← GuruLearner</Link></nav><section className="board classroom"><p className="eyebrow">FOUNDATION / 01</p><h1>Your classroom<span>.</span></h1><p>Live AI teaching is not connected yet. Verify the shared backend before implementing the teacher engine.</p><button className="button" disabled={busy} onClick={check}>{busy?'Checking…':'Check backend'}</button><p role="status">{status}</p></section></main>}
