@@ -1,4 +1,7 @@
-"use client";
-import {useState} from 'react';
-import Link from 'next/link';
-export default function Classroom(){const [status,setStatus]=useState('Not checked'); const [busy,setBusy]=useState(false); async function check(){setBusy(true);try{const res=await fetch('/api/status',{cache:'no-store'});const data=await res.json();setStatus(res.ok?`Backend: ${data.status} · Database: ${data.database}`:'Backend unavailable');}catch{setStatus('Connection failed');}finally{setBusy(false);}}return <main><nav><Link href="/">← GuruLearner</Link></nav><section className="board classroom"><p className="eyebrow">FOUNDATION / 01</p><h1>Your classroom<span>.</span></h1><p>Live AI teaching is not connected yet. Verify the shared backend before implementing the teacher engine.</p><button className="button" disabled={busy} onClick={check}>{busy?'Checking…':'Check backend'}</button><p role="status">{status}</p></section></main>}
+import {requireStudent} from '../../src/auth/server';
+import {Shell} from '../../src/components/Shell';
+import {StatusCheck} from '../../src/components/StatusCheck';
+export default async function Classroom(){
+  const student=await requireStudent();
+  return <Shell student={student}><p className="kicker">CLASSROOM PREVIEW</p><h1>Learn visually.</h1><p className="subtext">An interactive teacher experience is coming in the next development phases.</p><section className="lesson-board"><div className="board-heading"><span>Java · Object-oriented programming</span><span>Preview</span></div><h2>One blueprint.<br/>Many possibilities.</h2><div className="diagram"><div className="blueprint">Class: Car<small>color · speed · drive()</small></div><div className="diagram-connector"/><div className="objects"><strong>Red car</strong><strong>Blue car</strong></div></div><div className="board-foot">A class defines the structure. An object is an instance.</div></section><section className="panel connection-panel"><h2>Classroom foundation</h2><p className="subtext">AI voice, animation, and interruption handling are not active yet. Check the shared backend connection below.</p><StatusCheck/></section></Shell>;
+}
