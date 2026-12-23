@@ -6,7 +6,7 @@
 - Flyway versioned migration for PostgreSQL student accounts. No database wipe.
 - Same-origin Next.js API adapter; the browser never receives a database password or a localStorage access token.
 - Language preference (English, Hindi, Hinglish) persists in PostgreSQL. No live AI yet.
-- H2-backed automated identity flow test and live Docker smoke script. Existing Phase 1 CI picks up the new tests and web build automatically.
+- H2-backed automated identity flow test and live Docker smoke script. CI runs the new tests and web build automatically; the web lockfile and npm ci make installs reproducible.
 - React Native source and Python service unchanged.
 
 ## Before applying the patches
@@ -24,7 +24,7 @@ git switch -c feat/phase-2-web-identity
 git am --3way "$HOME"/Downloads/GuruLearner-AI-Phase2/patches/*.patch
 git log -5 --oneline
 ```
-The four patches automatically create four meaningful commits. If git am stops, inspect git status, resolve the conflict, stage the resolved files, run git am --continue. Use git am --abort to abandon an in-progress patch application. Do not force push or discard local edits. The included overlay is an alternative; don't use both approaches. For modified Phase 1 files, compare instead of blindly overwriting.
+The five patches automatically create five meaningful commits. If git am stops, inspect git status, resolve the conflict, stage the resolved files, run git am --continue. Use git am --abort to abandon an in-progress patch application. Do not force push or discard local edits. The included overlay is an alternative; don't use both approaches. For modified Phase 1 files, compare instead of blindly overwriting.
 
 ## Run using Docker from the existing root
 ```sh
@@ -77,7 +77,7 @@ git push origin v0.2.0
 Don't tag until tests pass. Use squash merge only if you prefer to lose individual patch commits on main; otherwise choose merge commit.
 
 ### Alternative: overlay (only if not using git am)
-Copy modified files carefully into your existing repo, resolving any differences. Stage backend/core pom.xml, src/main and migration first; commit feat(auth). Stage website and commit feat(web). Stage backend/core/src/test and commit test(auth). Stage backend/docs and backend/scripts and commit docs(phase2). Never stage .env or your .git directory.
+Copy modified files carefully into your existing repo, resolving any differences. Stage backend/core pom.xml, src/main and migration first; commit feat(auth). Stage website and commit feat(web). Stage backend/core/src/test and commit test(auth). Stage backend/docs and backend/scripts and commit docs(phase2). Stage .github/workflows/ci.yml, .gitignore, website/Dockerfile, website/package-lock.json and website/tsconfig.json in a separate build commit (or stage these with the web commit). Never stage .env or your .git directory.
 
 ## Architecture and state
 Browser → Next.js route /api/core/* (allowlisted paths; proxies GURUSESSION cookies and CSRF headers) → Spring Security + StudentController → StudentService → StudentRepository → PostgreSQL.
@@ -112,4 +112,4 @@ Current Docker and CI stay in use. Start metrics with docker compose --profile m
 - Phase 11: beta and store launch.
 
 ## Validation status
-Source and patch consistency are checked in the creation environment. Docker, Maven, and complete npm dependencies were unavailable there; do not mark the phase complete until your local Docker build and smoke run and GitHub CI pass.
+The Next.js 15 production build passed, including TypeScript checking. XML/YAML syntax, smoke script syntax, and replay of the patch series were checked. Maven dependency resolution was blocked by the workspace network certificate, Docker was unavailable, and a browser executable was missing. Backend tests, visual browser validation, and the complete Docker smoke flow remain to be verified locally before tagging or public deployment.

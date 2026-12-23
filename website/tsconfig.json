@@ -19,7 +19,9 @@
         "name": "next"
       }
     ],
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "allowJs": false,
+    "incremental": false
   },
   "include": [
     "next-env.d.ts",

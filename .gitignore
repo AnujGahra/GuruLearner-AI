@@ -9,3 +9,7 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 *.log
+
+# Next.js generated type files
+website/next-env.d.ts
+*.tsbuildinfo
