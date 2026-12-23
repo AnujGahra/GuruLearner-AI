@@ -1,0 +1,49 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-gurulearner}
+      POSTGRES_USER: ${POSTGRES_USER:-guru}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  core:
+    build: ./backend/core
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-gurulearner}
+      POSTGRES_USER: ${POSTGRES_USER:-guru}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["8080:8080"]
+  ai:
+    build: ./backend/ai
+    ports: ["127.0.0.1:8000:8000"]
+  website:
+    build: ./website
+    environment:
+      BACKEND_URL: http://core:8080
+    ports: ["3000:3000"]
+    depends_on: [core]
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: [monitoring]
+    volumes:
+      - ./backend/infrastructure/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["127.0.0.1:9090:9090"]
+  grafana:
+    image: grafana/grafana:12.1.0
+    profiles: [monitoring]
+    ports: ["127.0.0.1:3001:3000"]
+    volumes:
+      - grafana:/var/lib/grafana
+      - ./backend/infrastructure/grafana:/etc/grafana/provisioning:ro
+volumes:
+  pgdata:
+  grafana:

@@ -1,0 +1,2 @@
+# Kubernetes (Phase 10)
+Do not deploy the development Compose stack publicly. First provision managed PostgreSQL, registry, TLS ingress and secret management. Build immutable images in CI; use Helm for core, AI and website Deployments and Services. Configure readiness/liveness, resource requests/limits, network policies, HPA and rollback. GPU scheduling is a separate milestone. Start with kind or minikube locally. No production manifests or CD are claimed in Phase 1.
